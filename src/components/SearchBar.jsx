@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Paper, IconButton } from "@mui/material";
+import { Paper, IconButton, InputBase } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import { useNavigate } from "react-router-dom";
 
@@ -11,9 +11,11 @@ function SearchBar() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!searchTerm) return;
+    const term = searchTerm.trim();
 
-    navigate(`/search/${searchTerm}`);
+    if (!term) return;
+
+    navigate(`/search/${term}`);
     setSearchTerm("");
   };
 
@@ -22,23 +24,22 @@ function SearchBar() {
       component="form"
       onSubmit={handleSubmit}
       sx={{
-        borderRadius: 20,
         display: "flex",
         alignItems: "center",
-        pl: 2,
-        width: 350,
+        width: "100%",
+        maxWidth: 500,
+        borderRadius: "999px",
+        px: 2,
+        py: 0.5,
+        backgroundColor: "#fff",
       }}
     >
-      <input
+      <InputBase
         placeholder="Search..."
         value={searchTerm}
-        onChange={(e) =>
-          setSearchTerm(e.target.value)
-        }
-        style={{
-          border: "none",
-          outline: "none",
-          width: "100%",
+        onChange={(e) => setSearchTerm(e.target.value)}
+        sx={{
+          flex: 1,
           fontSize: "16px",
         }}
       />

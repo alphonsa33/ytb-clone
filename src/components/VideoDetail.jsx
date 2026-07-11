@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
+import {
+  Box,
+  Typography,
+  Paper,
+} from "@mui/material";
 import { useParams } from "react-router-dom";
-import { Box, Typography } from "@mui/material";
 
 import { fetchFromAPI } from "../utils/fetchFromAPI";
 import VideoList from "./VideoList";
@@ -12,89 +16,175 @@ function VideoDetail() {
   const [videos, setVideos] = useState([]);
 
   useEffect(() => {
-    fetchFromAPI(`videos?part=snippet,statistics&id=${id}`)
-      .then((data) => setVideoDetail(data.items?.[0]));
+    window.scrollTo(0, 0);
 
-    fetchFromAPI(
-      `search?part=snippet&relatedToVideoId=${id}&type=video&maxResults=15`
-    ).then((data) => setVideos(data.items || []));
+    const fetchData = async () => {
+      setVideoDetail(null);
+      setVideos([]);
+
+      try {
+        const videoData = await fetchFromAPI(
+          `videos?part=snippet,statistics&id=${id}`
+        );
+
+        const selectedVideo = videoData.items?.[0];
+
+        setVideoDetail(selectedVideo);
+
+        if (selectedVideo) {
+          const relatedData = await fetchFromAPI(
+            `search?part=snippet&q=${encodeURIComponent(
+              selectedVideo.snippet.channelTitle
+            )}&type=video&maxResults=10`
+          );
+
+          const filteredVideos = relatedData.items.filter(
+            (item) => item.id?.videoId !== id
+          );
+
+          setVideos(filteredVideos);
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchData();
   }, [id]);
 
-  if (!videoDetail) {
+  if (!videoDetail)
     return (
       <Typography color="white" p={3}>
         Loading...
       </Typography>
     );
-  }
 
   return (
     <Box
       sx={{
-        minHeight: "95vh",
-        backgroundColor: "#0f0f0f",
-        display: { xs: "block", lg: "flex" },
-        p: 2,
+        background: "#0f0f0f",
+        color: "#fff",
+        minHeight: "100vh",
+        px: { xs: 2, md: 4 },
+        py: 3,
       }}
     >
-      <Box flex={2}>
-        <Box
-          sx={{
-            position: "relative",
-            width: "100%",
-            paddingTop: "56.25%",
-            borderRadius: "12px",
-            overflow: "hidden",
-          }}
-        >
-          <iframe
-            src={`https://www.youtube.com/embed/${id}`}
-            title={videoDetail.snippet.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: {
+            xs: "column",
+            lg: "row",
+          },
+          gap: 3,
+        }}
+      >
+        {/* LEFT */}
+        <Box flex={1}>
+          <Box
+            sx={{
+              position: "relative",
               width: "100%",
-              height: "100%",
-              border: "none",
+              aspectRatio: "16 / 9",
+              borderRadius: 3,
+              overflow: "hidden",
             }}
-          />
+          >
+            <iframe
+              key={id}
+              src={`https://www.youtube.com/embed/${id}`}
+              title={videoDetail.snippet.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                border: "none",
+              }}
+            />
+          </Box>
+
+          <Typography
+            variant="h5"
+            mt={3}
+            fontWeight="bold"
+          >
+            {videoDetail.snippet.title}
+          </Typography>
+
+          <Typography
+            color="gray"
+            mt={1}
+          >
+            {videoDetail.snippet.channelTitle}
+          </Typography>
+
+          <Typography color="gray" mt={1}>
+            👁{" "}
+            {Number(
+              videoDetail.statistics?.viewCount || 0
+            ).toLocaleString()}{" "}
+            views
+          </Typography>
+
+          <Typography color="gray">
+            👍{" "}
+            {Number(
+              videoDetail.statistics?.likeCount || 0
+            ).toLocaleString()}{" "}
+            likes
+          </Typography>
+
+          <Paper
+            sx={{
+              mt: 3,
+              p: 2,
+              bgcolor: "#272727",
+              color: "#fff",
+              borderRadius: 3,
+            }}
+          >
+            <Typography
+              fontWeight="bold"
+              mb={1}
+            >
+              Description
+            </Typography>
+
+            <Typography
+              sx={{
+                whiteSpace: "pre-line",
+              }}
+            >
+              {videoDetail.snippet.description}
+            </Typography>
+          </Paper>
         </Box>
 
-        <Typography
-          variant="h5"
-          color="white"
-          mt={2}
-          fontWeight="bold"
+        {/* RIGHT */}
+        <Box
+          sx={{
+            width: {
+              xs: "100%",
+              lg: "420px",
+            },
+          }}
         >
-          {videoDetail.snippet.title}
-        </Typography>
+          <Typography
+            variant="h6"
+            fontWeight="bold"
+            mb={2}
+          >
+            Recommended
+          </Typography>
 
-        <Typography color="gray" mt={1}>
-          {videoDetail.snippet.channelTitle}
-        </Typography>
-
-        <Typography color="gray" mt={1}>
-          👁{" "}
-          {Number(videoDetail.statistics?.viewCount || 0).toLocaleString()}{" "}
-          Views
-        </Typography>
-
-        <Typography color="gray">
-          👍{" "}
-          {Number(videoDetail.statistics?.likeCount || 0).toLocaleString()}{" "}
-          Likes
-        </Typography>
-      </Box>
-
-      <Box
-        px={2}
-        py={{ md: 1 }}
-        flex={1}
-      >
-        <VideoList videos={videos} />
+          <VideoList
+            videos={videos}
+            direction="column"
+          />
+        </Box>
       </Box>
     </Box>
   );

@@ -1,18 +1,22 @@
 import { Box } from "@mui/material";
 import VideoCard from "./VideoCard";
 
-function VideoList({ videos }) {
+function VideoList({ videos, direction = "row" }) {
   return (
     <Box
-      display="flex"
-      flexWrap="wrap"
-      justifyContent="center"
-      gap={3}
+      sx={{
+        display: "flex",
+        flexDirection: direction,
+        flexWrap: direction === "row" ? "wrap" : "nowrap",
+        gap: 2,
+        justifyContent: direction === "row" ? "center" : "flex-start",
+      }}
     >
-      {videos?.map((video, index) => (
+      {videos?.map((video) => (
         <VideoCard
-          key={video.id?.videoId || index}
+          key={video.id?.videoId || video.id}
           video={video}
+          direction={direction}
         />
       ))}
     </Box>

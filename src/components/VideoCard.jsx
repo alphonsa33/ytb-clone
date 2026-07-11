@@ -3,51 +3,99 @@ import {
   CardMedia,
   CardContent,
   Typography,
+  Box,
 } from "@mui/material";
 import { Link } from "react-router-dom";
 
-function VideoCard({ video }) {
+function VideoCard({
+  video,
+  direction = "row",
+}) {
   if (!video?.snippet) return null;
+
+  const isSidebar = direction === "column";
+
+  const videoId =
+    video.id?.videoId ||
+    video.id;
 
   return (
     <Card
       sx={{
-        width: 330,
-        backgroundColor: "#181818",
-        boxShadow: "none",
+        display: isSidebar ? "flex" : "block",
+
+        width: isSidebar ? "100%" : 330,
+
+        bgcolor: "#181818",
+
+        color: "#fff",
+
         borderRadius: 3,
+
+        overflow: "hidden",
+
+        boxShadow: "none",
+
+        transition: ".2s",
+
+        "&:hover": {
+          bgcolor: "#272727",
+        },
       }}
     >
-      <Link to={`/video/${video.id.videoId}`}>
+      <Link
+        to={`/video/${videoId}`}
+        style={{
+          textDecoration: "none",
+        }}
+      >
         <CardMedia
           component="img"
-          image={video.snippet.thumbnails.high.url}
+          image={
+            video.snippet.thumbnails.high?.url ||
+            video.snippet.thumbnails.medium?.url
+          }
           alt={video.snippet.title}
           sx={{
-            width: "100%",
-            height: 180,
+            width: isSidebar ? 210 : "100%",
+
+            height: isSidebar ? 118 : 185,
+
+            objectFit: "cover",
+
+            flexShrink: 0,
           }}
         />
       </Link>
 
-      <CardContent>
-        <Typography
-          variant="subtitle1"
-          fontWeight="bold"
-          color="white"
-          noWrap
+      <Box flex={1}>
+        <CardContent
+          sx={{
+            p: 1.5,
+          }}
         >
-          {video.snippet.title}
-        </Typography>
+          <Typography
+            variant="subtitle2"
+            fontWeight="bold"
+            sx={{
+              display: "-webkit-box",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: 2,
+              overflow: "hidden",
+            }}
+          >
+            {video.snippet.title}
+          </Typography>
 
-        <Typography
-          variant="body2"
-          color="gray"
-          noWrap
-        >
-          {video.snippet.channelTitle}
-        </Typography>
-      </CardContent>
+          <Typography
+            variant="body2"
+            color="gray"
+            mt={1}
+          >
+            {video.snippet.channelTitle}
+          </Typography>
+        </CardContent>
+      </Box>
     </Card>
   );
 }

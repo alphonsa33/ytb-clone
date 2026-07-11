@@ -10,26 +10,36 @@ function Feed() {
   const [videos, setVideos] = useState([]);
 
   useEffect(() => {
-    fetchFromAPI(
-      `search?part=snippet&q=${selectedCategory}&maxResults=24`
-    ).then((data) => {
-      setVideos(data?.items || []);
-    });
+    const fetchVideos = async () => {
+      try {
+        const data = await fetchFromAPI(
+          `search?part=snippet&q=${encodeURIComponent(
+            selectedCategory
+          )}&type=video&maxResults=24`
+        );
+
+        setVideos(data.items || []);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchVideos();
   }, [selectedCategory]);
 
   return (
     <Box
       sx={{
         display: "flex",
+        flexDirection: { xs: "column", md: "row" },
         background: "#0f0f0f",
         minHeight: "calc(100vh - 70px)",
       }}
     >
-      {/* Sidebar */}
       <Box
         sx={{
-          flex: { md: "0 0 220px" },
-          borderRight: "1px solid #272727",
+          width: { xs: "100%", md: "220px" },
+          flexShrink: 0,
         }}
       >
         <Sidebar
@@ -38,13 +48,11 @@ function Feed() {
         />
       </Box>
 
-      {/* Videos */}
       <Box
         sx={{
           flex: 1,
-          px: 3,
-          py: 2,
-          overflowY: "auto",
+          px: { xs: 2, md: 4 },
+          py: 3,
         }}
       >
         <Typography
@@ -52,11 +60,7 @@ function Feed() {
           sx={{
             color: "#fff",
             fontWeight: "bold",
-            mb: 3,
-            fontSize: {
-              xs: "1.8rem",
-              md: "2.2rem",
-            },
+            mb: 4,
           }}
         >
           {selectedCategory}

@@ -13,40 +13,46 @@ function TopBar() {
     <AppBar
       position="sticky"
       sx={{
-        background: "#0f0f0f",
-        boxShadow: "0 2px 10px rgba(0,0,0,0.5)",
+        backgroundColor: "#0f0f0f",
+        boxShadow: "none",
+        borderBottom: "1px solid #272727",
       }}
     >
       <Toolbar
         sx={{
+          height: 64,
           display: "flex",
           justifyContent: "space-between",
-          height: "70px",
+          alignItems: "center",
+          px: {
+            xs: 2,
+            md: 3,
+          },
         }}
       >
         {/* Logo */}
         <Link
           to="/"
           style={{
-            textDecoration: "none",
             display: "flex",
             alignItems: "center",
+            textDecoration: "none",
           }}
         >
           <YouTubeIcon
             sx={{
-              color: "#FF0000",
-              fontSize: 40,
+              color: "#ff0000",
+              fontSize: 36,
               mr: 1,
             }}
           />
 
           <Typography
-            variant="h5"
+            variant="h6"
             sx={{
-              color: "white",
-              fontWeight: "bold",
-              letterSpacing: "0.5px",
+              color: "#fff",
+              fontWeight: 700,
+              letterSpacing: ".2px",
             }}
           >
             YouTube
@@ -56,14 +62,24 @@ function TopBar() {
         {/* Search */}
         <Box
           sx={{
-            width: {
-              xs: "55%",
-              sm: "50%",
-              md: "40%",
-            },
+            flex: 1,
+            display: "flex",
+            justifyContent: "center",
+            mx: 3,
           }}
         >
-          <SearchBar />
+          <Box
+            sx={{
+              width: {
+                xs: "100%",
+                sm: "80%",
+                md: "60%",
+                lg: "50%",
+              },
+            }}
+          >
+            <SearchBar />
+          </Box>
         </Box>
       </Toolbar>
     </AppBar>

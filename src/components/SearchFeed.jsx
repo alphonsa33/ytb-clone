@@ -11,22 +11,42 @@ function SearchFeed() {
   const [videos, setVideos] = useState([]);
 
   useEffect(() => {
-    fetchFromAPI(
-      `search?part=snippet&q=${searchTerm}&maxResults=24`
-    ).then((data) => {
-      setVideos(data?.items || []);
-    });
+    const fetchResults = async () => {
+      try {
+        const data = await fetchFromAPI(
+          `search?part=snippet&q=${encodeURIComponent(
+            searchTerm
+          )}&type=video&maxResults=24`
+        );
+
+        setVideos(data.items || []);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchResults();
   }, [searchTerm]);
 
   return (
-    <Box p={3}>
+    <Box
+      sx={{
+        background: "#0f0f0f",
+        minHeight: "calc(100vh - 70px)",
+        color: "#fff",
+        px: { xs: 2, md: 4 },
+        py: 3,
+      }}
+    >
       <Typography
         variant="h4"
-        color="white"
-        mb={3}
+        sx={{
+          mb: 4,
+          fontWeight: "bold",
+        }}
       >
         Search Results for{" "}
-        <span style={{ color: "#FC1503" }}>
+        <span style={{ color: "#ff0000" }}>
           {searchTerm}
         </span>
       </Typography>

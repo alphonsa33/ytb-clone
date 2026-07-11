@@ -1,65 +1,74 @@
-import { Stack, Typography } from "@mui/material";
+import { Stack, Typography, Box } from "@mui/material";
 import { categories } from "../utils/constants";
 
 function Sidebar({ selectedCategory, setSelectedCategory }) {
   return (
-    <Stack
-      direction="column"
+    <Box
       sx={{
         width: { xs: "100%", md: "220px" },
-        height: "calc(100vh - 70px)",
-        background: "#0f0f0f",
-        borderRight: "1px solid #272727",
-        px: 1.5,
-        py: 2,
-        overflowY: "auto",
+        height: { xs: "auto", md: "calc(100vh - 70px)" },
+        backgroundColor: "#0f0f0f",
+        borderRight: { md: "1px solid #272727" },
+        overflowX: { xs: "auto", md: "hidden" },
+        overflowY: { xs: "hidden", md: "auto" },
       }}
     >
-      {categories.map((category) => (
-        <Stack
-          key={category.name}
-          direction="row"
-          alignItems="center"
-          spacing={2}
-          onClick={() => setSelectedCategory(category.name)}
-          sx={{
-            cursor: "pointer",
-            px: 2,
-            py: 1.4,
-            borderRadius: "12px",
-            mb: 0.8,
-            transition: "0.3s",
-            backgroundColor:
-              selectedCategory === category.name ? "#272727" : "transparent",
-            "&:hover": {
-              backgroundColor: "#272727",
-            },
-          }}
-        >
-          <Typography
+      <Stack
+        direction={{ xs: "row", md: "column" }}
+        spacing={1}
+        sx={{ p: 2 }}
+      >
+        {categories.map((category) => (
+          <Stack
+            key={category.name}
+            direction="row"
+            spacing={2}
             sx={{
-              color:
-                selectedCategory === category.name ? "#ff0000" : "#ffffff",
-              display: "flex",
               alignItems: "center",
-              fontSize: "22px",
+              cursor: "pointer",
+              px: 2,
+              py: 1.3,
+              borderRadius: 2,
+              flexShrink: 0,
+              transition: "0.3s",
+              backgroundColor:
+                selectedCategory === category.name
+                  ? "#272727"
+                  : "transparent",
+              "&:hover": {
+                backgroundColor: "#272727",
+              },
             }}
+            onClick={() => setSelectedCategory(category.name)}
           >
-            {category.icon}
-          </Typography>
+            <Typography
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                color:
+                  selectedCategory === category.name
+                    ? "#ff0000"
+                    : "#fff",
+                fontSize: 22,
+              }}
+            >
+              {category.icon}
+            </Typography>
 
-          <Typography
-            sx={{
-              color: "#ffffff",
-              fontWeight: selectedCategory === category.name ? 600 : 400,
-              fontSize: "15px",
-            }}
-          >
-            {category.name}
-          </Typography>
-        </Stack>
-      ))}
-    </Stack>
+            <Typography
+              sx={{
+                color: "#fff",
+                whiteSpace: "nowrap",
+                fontWeight:
+                  selectedCategory === category.name ? 600 : 400,
+              }}
+            >
+              {category.name}
+            </Typography>
+          </Stack>
+        ))}
+      </Stack>
+    </Box>
   );
 }
 
